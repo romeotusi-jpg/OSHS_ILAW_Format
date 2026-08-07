@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ILAW Lesson Plan Generator</title>
+    <style>
+        :root {
+            --bg-color: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --primary-btn: #2563EB;
+            --primary-hover: #1D4ED8;
+            --radius-card: 12px;
+            --radius-input: 8px;
+            --font-stack: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-stack);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--text-main);
+        }
+
+        header p {
+            color: var(--text-muted);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-card);
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-input);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-btn);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary-btn);
+            color: white;
+            border: none;
+            border-radius: var(--radius-input);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Generated Table Styles */
+        .output-area {
+            overflow-x: auto;
+        }
+
+        .ilaw-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .ilaw-table th, .ilaw-table td {
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            vertical-align: top;
+        }
+
+        .ilaw-table th {
+            background-color: #F1F5F9;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .section-title {
+            background-color: #E2E8F0 !important;
+            text-transform: uppercase;
+            font-weight: bold;
+            text-align: center !important;
+        }
+
+        .quote {
+            font-style: italic;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Oro Site High School</h1>
+        <p>ILAW Lesson Plan Generator</p>
+    </header>
+
+    <div class="layout">
+        <!-- Input Form Section -->
+        <div class="card">
+            <h2>Lesson Details</h2>
+            <p style="margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">Fill in the basics to generate the ILAW structure.</p>
+            
+            <div class="form-group">
+                <label for="lessonName">Pangalan ng Aralin</label>
+                <input type="text" id="lessonName" placeholder="e.g., Mga Salik sa Pagpili ng Karera..." value="Mga Salik sa Pagpili ng Karera Tungo sa Matalinong Pagpapasiya">
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Asignatura</label>
+                <input type="text" id="subject" placeholder="e.g., Values Education" value="Values Education">
+            </div>
+
+            <div class="form-group">
+                <label for="grade">Baitang at Pangkat</label>
+                <input type="text" id="grade" placeholder="e.g., Grade 9" value="Grade 9">
+            </div>
+
+            <div class="form-group">
+                <label for="teacher">Guro</label>
+                <input type="text" id="teacher" placeholder="e.g., Antonio Magtibay" value="Antonio Magtibay">
+            </div>
+
+            <button onclick="generatePlan()">Generate ILAW Lesson Plan</button>
+        </div>
+
+        <!-- Output Preview Section -->
+        <div class="card output-area" id="outputContainer">
+            <h2 style="margin-bottom: 1rem;">Output Preview</h2>
+            <div id="printArea">
+                <!-- Tables will render here -->
+                <p style="color: var(--text-muted);">Click "Generate ILAW Lesson Plan" to view the tables.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generatePlan() {
+            const lessonName = document.getElementById('lessonName').value || 'N/A';
+            const subject = document.getElementById('subject').value || 'N/A';
+            const grade = document.getElementById('grade').value || 'N/A';
+            const teacher = document.getElementById('teacher').value || 'N/A';
+
+            const outputHTML = `
+                <table class="ilaw-table">
+                    <tr>
+                        <th colspan="6" class="section-title">DAILY LESSON LOGS | ILAW Format</th>
+                    </tr>
+                    <tr>
+                        <th width="20%">Pangalan ng Aralin</th>
+                        <td colspan="5"><strong>${lessonName}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Asignatura</th>
+                        <td colspan="5">${subject}</td>
+                    </tr>
+                    <tr>
+                        <th>Term and Week</th>
+                        <td colspan="5">Term 1 | WEEK 2</td>
+                    </tr>
+                    <tr>
+                        <th>Baitang at Pangkat</th>
+                        <td colspan="5">${grade}</td>
+                    </tr>
+                    <tr>
+                        <th>Guro</th>
+                        <td colspan="5">${teacher}</td>
+                    </tr>
+                    <tr>
+                        <th>Mga Sanggunian</th>
+                        <td colspan="5">DepEd MATATAG Lesson Exemplar (Aralin 2), Punsalan (2019) Paano Magpakatao 9, Bacobo (n.d.) Mga Pansariling Salik sa Pagpili ng Kurso, Gubalane (2016) How to choose K to 12 Track.</td>
+                    </tr>
+                    <tr>
+                        <th>Deklarasyon sa Paggamit ng AI</th>
+                        <td colspan="5">Ginamit ang Artificial Intelligence (AI) sa pagbuo, pag-format, at pagsasalin ng ilang bahagi ng lesson plan na ito batay sa ibinigay na lesson exemplar upang matiyak ang pagsunod sa mga pamantayan at alituntunin ng Department of Education (DepEd).</td>
+                    </tr>
+                </table>
+
+                <span class="quote">"Ang makabuluhang pagkatuto ay naka-angkla sa kung paano natin ito binabalangkas."</span>
+                <table class="ilaw-table">
+                    <tr>
+                        <th colspan="6" class="section-title">I. MGA LAYUNIN (Intentions)</th>
+                    </tr>
+                    <tr>
+                        <th>Kasanayang Pampagkatuto</th>
+                        <td colspan="5">
+                            <ul>
+                                <li>Naisasabuhay ang matalinong pagpapasiya sa pamamagitan ng paghahanda ng sarili sa mga pangangailangan (requirements) at hamon ng pipiliing karera</li>
+                                <li>Natutukoy ang mga salik sa pagpili ng karera ayon sa gabay ng pamilya</li>
+                                <li>Naipaliliwanag na ang mga salik sa pagpili ng karera ay dapat isasaalang-alang upang matiyak ang kahandaan sa pagpapasiya</li>
+                                <li>Nakalilikha ng personal na plano sa karera na may pagsasaalang-alang sa mga salik ayon sa gabay ng pamilya</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Konteksto ng Mag-aaral</th>
+                        <td colspan="5">Ang mga mag-aaral ay nasa antas na "Approaching Proficiency". Sila ay may kakayahang mag-isip ng kritikal ngunit nangangailangan ng gabay o scaffolding sa pag-uugnay ng kanilang pansariling interes sa mga praktikal na hakbang ng career planning. Mahilig sila sa mga visual na aktibidad at kolaboratibong talakayan.</td>
+                    </tr>
+                    <tr>
+                        <th width="20%">Mga Tiyak na Layunin</th>
+                        <th width="16%">Sesyon 1</th>
+                        <th width="16%">Sesyon 2</th>
+                        <th width="16%">Sesyon 3</th>
+                        <th width="16%">Sesyon 4</th>
+                        <th width="16%">Sesyon 5</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Batayang Konsepto</strong></td>
+                        <td>Natutukoy ang mga batayang konsepto at pagpapahalaga (karera, potensiyal, plano) na may kaugnayan sa pagkilala sa sarili.</td>
+                        <td>Naipaliliwanag ang apat na pangunahing salik (Hilig, Talento, Pagpapahalaga, Finansyal) sa pagpili ng karera.</td>
+                        <td>Nailalarawan ang mga hakbang sa pagbuo ng plano sa karera at ang kahalagahan ng gabay ng pamilya sa prosesong ito.</td>
+                        <td>Nakalilikha ng paunang pagtatasa sa mga opsiyong karera base sa sariling kakayahan at mithiin sa buhay.</td>
+                        <td>Nabubuo ang kabuuang pag-unawa sa lahat ng paksa sa pamamagitan ng pagbubuod at pagpasa sa pangwakas na pagsusulit.</td>
+                    </tr>
+                </table>
+
+                <span class="quote">"Ang karanasan sa pagkatuto ay tulad ng isang pinag-isipang paglalakbay tungo sa makabuluhang pag-unawa."</span>
+                <table class="ilaw-table">
+                    <tr>
+                        <th colspan="6" class="section-title">II. KARANASAN SA PAGKATUTO (Learning Experience)</th>
+                    </tr>
+                    <tr>
+                        <th width="20%">Kategorya</th>
+                        <th width="16%">Sesyon 1</th>
+                        <th width="16%">Sesyon 2</th>
+                        <th width="16%">Sesyon 3</th>
+                        <th width="16%">Sesyon 4</th>
+                        <th width="16%">Sesyon 5</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Bago ang Aralin</strong></td>
+                        <td>Salamin ng Pagpapahalaga: Pagsusuri sa sarili sa harap ng imahinaryong salamin upang alamin ang taglay na halaga.</td>
+                        <td>Balik-aral: Mabilis na pag-alala sa mga terminolohiyang tinalakay noong unang araw gamit ang "Recall Card".</td>
+                        <td>Pagsuri ng Larawan: Pagtingin sa tsart ng Senior High School (SHS) Tracks at Strands.</td>
+                        <td>Maikling Kumustahan: Pagbabahagi ng mga realizations mula sa pakikipag-usap sa magulang tungkol sa karera.</td>
+                        <td>Mind Mapping: Pagbuo ng isang concept map sa pisara na nagpapakita ng lahat ng konseptong tinalakay sa buong linggo.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Daloy ng Aralin</strong></td>
+                        <td>Pagbabahagi ng "Pangarap na Bituin". Pagtalakay sa bokabolaryo (Karera, Salik, Plano) sa pamamagitan ng Dice Game.</td>
+                        <td>Pagtalakay sa apat na salik sa pagpili ng karera. Pagsasagawa ng "Gawain 1: Pagsusuri sa Sarili" at "Gawain 2: Kaangkupan".</td>
+                        <td>Pagtalakay sa mga hakbang ng pagpapaplano (Kilalanin, Magsaliksik, Limitahan). "Gawain 3: Payo Mo'y Tagumpay Ko" (Family Focus).</td>
+                        <td>Pagsasagawa ng "Gawain 4: Pagtatasa ng mga Opsiyon". Pabaong Pagkatuto at Dugtungan-Pangungusap para sa pagninilay.</td>
+                        <td>Interaktibong Review (Q&A). Paglilinaw sa mga malabong konsepto. Pagkuha ng Pangwakas na Pagsusulit (Post-test).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mga Kagamitang Panturo</strong></td>
+                        <td>Papel na hugis bituin, Dice box, marker, Manila paper.</td>
+                        <td>Sagutang Papel ng Pagkatuto, PowerPoint presentation, career chart.</td>
+                        <td>SHS Track Infographics, Gabay sa Interbyu, video clip tungkol sa SHS.</td>
+                        <td>Template ng Career Plan, mga panulat, reflection journal.</td>
+                        <td>Test papers, Review sheets, Visual aids (Summary posters).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Integrasyon</strong></td>
+                        <td>Integrasyon ng Personal na Pag-unlad (Self-awareness).</td>
+                        <td>Integrasyon ng Financial Literacy (Budgeting para sa kolehiyo).</td>
+                        <td>Integrasyon ng SHS Curriculum (Guidance Counseling).</td>
+                        <td>Integrasyon ng ICT (Research sa mga job opportunities online).</td>
+                        <td>N/A</td>
+                    </tr>
+                </table>
+
+                <span class="quote">"Ipinapakita ng mga pagtataya kung ano ang natutunan ng mga mag-aaral."</span>
+                <table class="ilaw-table">
+                    <tr>
+                        <th colspan="6" class="section-title">III. PAGTATAYA (Assessing Learning)</th>
+                    </tr>
+                    <tr>
+                        <th width="20%">Pagtataya</th>
+                        <th width="16%">Sesyon 1</th>
+                        <th width="16%">Sesyon 2</th>
+                        <th width="16%">Sesyon 3</th>
+                        <th width="16%">Sesyon 4</th>
+                        <th width="16%">Sesyon 5</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Formative na Pagtataya</strong></td>
+                        <td>1. Ano ang kahulugan ng salitang 'Karera'?<br>2. Bakit mahalaga ang pagkakaroon ng 'Plano'?<br>3. Ano ang tawag sa mga bagay na nakakaapekto sa desisyon?<br>4. Paano nakakatulong ang pagkilala sa sarili sa pagpili ng kurso?<br>5. Ibigay ang isang pagpapahalaga na mahalaga sa pagtatrabaho.</td>
+                        <td>1. Ano ang pagkakaiba ng Hilig sa Talento?<br>2. Paano nakakaapekto ang 'Katayuang Finansyal' sa pagpili ng kurso?<br>3. Bakit dapat isaalang-alang ang 'Kasanayan' sa pagpili ng trabaho?<br>4. Ano ang epekto ng maling pagpili ng karera sa mental health?<br>5. Aling salik ang tumutukoy sa motibasyon sa paggawa?</td>
+                        <td>1. Ano ang unang hakbang sa paggawa ng plano sa karera?<br>2. Bakit kailangang 'magsaliksik' ng mga oportunidad?<br>3. Paano makakatulong ang Guidance Counselor sa iyong pagpili?<br>4. Ano ang papel ng pamilya sa iyong desisyon?<br>5. Bakit mahalagang 'limitahan' ang mga opsiyon bago magpasiya?</td>
+                        <td>1. Ano ang kahalagahan ng pagpili ng tamang SHS Track?<br>2. Paano nagiging 'makabuluhan' ang buhay sa tamang karera?<br>3. Ano ang dapat gawin kung tutol ang magulang sa iyong nais?<br>4. Ilarawan ang isang 'matalinong pagpapasiya'.<br>5. Paano mo paghahandaan ang mga hamon ng iyong napiling karera?</td>
+                        <td>Pangwakas na Pagsusulit:<br>1. Alin ang nagpapakita ng matalinong pagpapasya?<br>2. Ano ang aksyon kung naguguluhan pa sa SHS Track?<br>3. Ano ang isinaalang-alang ni Arnold kung nagsaliksik siya ng kursong angkop sa kaniyang kakayahan?<br>4. Anong salik ang isinaalang-alang ni Juan kung siya ay nag-apply ng scholarship dahil sa kakulangan sa pera?<br>5. Pagsunod-sunurin ang hakbang: I. Paglimita, II. Pananaliksik, III. Pagkilala sa sarili, IV. Pagbuo ng pasya.</td>
+                    </tr>
+                </table>
+
+                <span class="quote">"Ang makabuluhang pagkatuto ay nangyayari rin sa labas ng silid-aralan."</span>
+                <table class="ilaw-table">
+                    <tr>
+                        <th colspan="6" class="section-title">IV. MGA SUSUNOD NA HAKBANG (Ways Forward)</th>
+                    </tr>
+                    <tr>
+                        <th width="20%">Hakbang</th>
+                        <th width="16%">Sesyon 1</th>
+                        <th width="16%">Sesyon 2</th>
+                        <th width="16%">Sesyon 3</th>
+                        <th width="16%">Sesyon 4</th>
+                        <th width="16%">Sesyon 5</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Mga Karagdagang Gawain</strong></td>
+                        <td>Magsulat ng maikling talata tungkol sa "Ang Aking Dream Career".</td>
+                        <td>Maglista ng 3 talento o kasanayan na sa tingin mo ay kailangan sa iyong pangarap na trabaho.</td>
+                        <td>Takdang-aralin: Magsagawa ng interbyu sa magulang tungkol sa kanilang mungkahi para sa iyong karera.</td>
+                        <td>Mag-search ng mga unibersidad o paaralan na nag-aalok ng iyong napiling kurso.</td>
+                        <td>Simulan ang pagbuo ng isang 'Career Portfolio' na naglalaman ng iyong mga certificates at achievements.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mga Pagninilay</strong></td>
+                        <td>*(Sasagutan pagkatapos)*<br>Gabay: Naging malinaw ba sa mga bata ang kaibahan ng pangarap sa realidad?</td>
+                        <td>*(Sasagutan pagkatapos)*<br>Gabay: Mayroon bang mga salik na nahihirapan silang unawain?</td>
+                        <td>*(Sasagutan pagkatapos)*<br>Gabay: Naging bukas ba ang mga mag-aaral sa pakikipag-usap sa kanilang pamilya?</td>
+                        <td>*(Sasagutan pagkatapos)*<br>Gabay: Sapat ba ang oras para sa pagtatasa ng kanilang mga opsiyon?</td>
+                        <td>*(Sasagutan pagkatapos)*<br>Gabay: Anong bahagi ng aralin ang nangangailangan ng higit pang pagpapaliwanag sa susunod?</td>
+                    </tr>
+                </table>
+
+                <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
+                    <div>
+                        <p>Inihanda ni:</p>
+                        <p><strong>${teacher}</strong><br>Teacher II</p>
+                    </div>
+                    <div>
+                        <p>Sinuri ni:</p>
+                        <p><strong>Juan Dela Cruz</strong><br>Master Teacher II</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('printArea').innerHTML = outputHTML;
+        }
+
+        // Generate default preview on load
+        window.onload = generatePlan;
+    </script>
+</body>
+</html>
